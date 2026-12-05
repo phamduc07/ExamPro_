@@ -35,7 +35,6 @@ import { AppError, asyncHandler } from '../middlewares/errorMiddleware.js';
 
 const router = express.Router();
 
-
 const resolveController = (mod, candidateNames, label) => {
   const source = mod?.default && typeof mod.default === 'object' ? { ...mod.default, ...mod } : mod;
   for (const name of candidateNames) {
@@ -49,7 +48,6 @@ const resolveController = (mod, candidateNames, label) => {
   return (req, res, next) =>
     next(new AppError(`Chức năng "${label}" chưa được tích hợp trên hệ thống.`, 501, 'HANDLER_NOT_IMPLEMENTED'));
 };
-
 
 const resolveSecurityMiddleware = (mod, candidateNames, label) => {
   const source = mod?.default && typeof mod.default === 'object' ? { ...mod.default, ...mod } : mod;
@@ -127,7 +125,6 @@ const requireSuperAdmin = (() => {
   };
 })();
 
-
 router.get(
   '/health',
   asyncHandler(async (req, res) => {
@@ -147,7 +144,6 @@ router.get(
     });
   })
 );
-
 
 const authSendOtp = resolveController(authController, ['sendOtp', 'sendRegisterOtp', 'requestRegisterOtp'], 'sendOtp');
 const authVerifyOtp = resolveController(authController, ['verifyOtp', 'verifyRegisterOtp'], 'verifyOtp');
@@ -181,7 +177,6 @@ router.get('/auth/me', authenticate, authGetMe);
 router.post('/auth/logout', authenticate, csrfProtect, authLogout);
 router.post('/auth/change-password', authenticate, csrfProtect, authChangePassword);
 
-
 const userGetAll = resolveController(userController, ['getUsers', 'listUsers', 'getAllUsers'], 'getUsers');
 const userGetProfile = resolveController(userController, ['getProfile', 'getMe'], 'getProfile');
 const userUpdateProfile = resolveController(userController, ['updateProfile'], 'updateProfile');
@@ -207,12 +202,10 @@ router.patch('/users/:id/lock', authenticate, requireTeacherOrAdmin, csrfProtect
 
 router.get('/admin/logs', authenticate, requireTeacherOrAdmin, getAdminLogs);
 
-
 router.get('/subjects', authenticate, getSubjects);
 router.post('/subjects', authenticate, requireTeacherOrAdmin, csrfProtect, createSubject);
 router.put('/subjects/:id', authenticate, requireTeacherOrAdmin, csrfProtect, updateSubject);
 router.delete('/subjects/:id', authenticate, requireTeacherOrAdmin, csrfProtect, deleteSubject);
-
 
 router.get('/questions', authenticate, requireTeacherOrAdmin, getQuestions);
 router.get('/questions/:id', authenticate, requireTeacherOrAdmin, getQuestionById);
@@ -222,7 +215,6 @@ router.post('/questions/bulk', authenticate, requireTeacherOrAdmin, csrfProtect,
 router.post('/questions/bulk-delete', authenticate, requireTeacherOrAdmin, csrfProtect, bulkDeleteQuestions);
 router.put('/questions/:id', authenticate, requireTeacherOrAdmin, csrfProtect, updateQuestion);
 router.delete('/questions/:id', authenticate, requireTeacherOrAdmin, csrfProtect, deleteQuestion);
-
 
 const subStartExam = resolveController(submissionController, ['startExam', 'beginExam', 'enterExam'], 'startExam');
 const subSaveDraft = resolveController(submissionController, ['saveDraft', 'saveDraftAnswers', 'autosaveDraft'], 'saveDraft');
@@ -289,7 +281,6 @@ router.post('/submissions/:id/suspend', authenticate, requireTeacherOrAdmin, csr
 router.patch('/submissions/:id/reopen', authenticate, requireTeacherOrAdmin, csrfProtect, reopenAttempt);
 router.post('/submissions/:id/reopen', authenticate, requireTeacherOrAdmin, csrfProtect, reopenAttempt);
 router.patch('/violations/:id/review', authenticate, requireTeacherOrAdmin, csrfProtect, subReviewViolation);
-
 
 const chatAsk = resolveController(chatController, ['askChatbot', 'chat', 'sendMessage', 'handleChat'], 'chatController');
 router.post('/chat', authenticate, csrfProtect, chatAsk);
