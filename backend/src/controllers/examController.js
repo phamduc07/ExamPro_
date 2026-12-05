@@ -57,13 +57,9 @@ const emitProctorEvent = (req, eventName, payload) => {
   }
 };
 
-/* ==========================================================================
- * SUBJECTS MANAGEMENT
- * ========================================================================== */
 
-/**
- * GET /api/subjects
- */
+
+
 export const getSubjects = asyncHandler(async (req, res) => {
   const db = getDb();
   const [rows] = await db.query(
@@ -93,9 +89,7 @@ export const getSubjects = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * POST /api/subjects
- */
+
 export const createSubject = asyncHandler(async (req, res) => {
   const db = getDb();
   const code = String(req.body?.code || '').trim().toUpperCase();
@@ -126,9 +120,7 @@ export const createSubject = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * PUT /api/subjects/:id
- */
+
 export const updateSubject = asyncHandler(async (req, res) => {
   const db = getDb();
   const subjectId = Number(req.params.id);
@@ -177,9 +169,7 @@ export const updateSubject = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * DELETE /api/subjects/:id
- */
+
 export const deleteSubject = asyncHandler(async (req, res) => {
   const db = getDb();
   const subjectId = Number(req.params.id);
@@ -216,9 +206,7 @@ export const deleteSubject = asyncHandler(async (req, res) => {
   });
 });
 
-/* ==========================================================================
- * EXAMS CRUD & PREVIEW
- * ========================================================================== */
+
 
 const resolveExamQuestionIds = async (conn, subjectId, payload) => {
   const rawQuestionIds = payload.question_ids ?? payload.questionIds;
@@ -422,9 +410,7 @@ const validateAndNormalizeExamPayload = (body = {}, existing = null) => {
   };
 };
 
-/**
- * GET /api/exams
- */
+
 export const getExams = asyncHandler(async (req, res) => {
   const db = getDb();
   const teacherView = isTeacherUser(req.user);
@@ -548,11 +534,7 @@ export const getExams = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * GET /api/exams/:id
- * Returns exam detail & questions (teachers receive answers/explanations for ExamPreviewModal;
- * students receive safe metadata without correct_answer).
- */
+
 export const getExamById = asyncHandler(async (req, res) => {
   const db = getDb();
   const examId = Number(req.params.id);
@@ -727,10 +709,7 @@ export const createExam = asyncHandler(async (req, res) => {
   }
 });
 
-/**
- * PUT /api/exams/:id
- * Blocks modification if submissions already exist.
- */
+
 export const updateExam = asyncHandler(async (req, res) => {
   const db = getDb();
   const examId = Number(req.params.id);
@@ -868,9 +847,7 @@ export const updateExam = asyncHandler(async (req, res) => {
   }
 });
 
-/**
- * DELETE /api/exams/:id
- */
+
 export const deleteExam = asyncHandler(async (req, res) => {
   const db = getDb();
   const examId = Number(req.params.id);
@@ -928,10 +905,7 @@ export const deleteExam = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * PATCH /api/exams/:id/reopen
- * Reopens a closed or unpublished exam (allowed even when submissions exist).
- */
+
 export const reopenExam = asyncHandler(async (req, res) => {
   const db = getDb();
   const examId = Number(req.params.id);
@@ -990,9 +964,7 @@ export const reopenExam = asyncHandler(async (req, res) => {
   });
 });
 
-/* ==========================================================================
- * PROCTORING: MONITOR, SUSPEND EXAM, REOPEN ATTEMPT & ADMIN LOGS
- * ========================================================================== */
+
 
 const resolveTargetContext = async (conn, req) => {
   const paramExamId = Number(req.params.id || req.params.examId || req.body?.exam_id || req.body?.examId);
@@ -1071,9 +1043,7 @@ const resolveTargetContext = async (conn, req) => {
   };
 };
 
-/**
- * GET /api/exams/:id/monitor (and /api/exams/:id/attempts)
- */
+
 export const getExamMonitor = asyncHandler(async (req, res) => {
   const db = getDb();
   const examId = Number(req.params.id);
@@ -1154,10 +1124,7 @@ export const getExamMonitor = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * POST /api/exams/:id/suspend (and PATCH /api/exams/:id/attempts/:userId/suspend)
- * Suspends a student's active attempt and/or submission with an explicit reason.
- */
+
 export const suspendAttempt = asyncHandler(async (req, res) => {
   const db = getDb();
   const reason = String(req.body?.reason ?? req.body?.suspend_reason ?? '').trim();
@@ -1262,10 +1229,7 @@ export const suspendAttempt = asyncHandler(async (req, res) => {
   }
 });
 
-/**
- * POST /api/exams/:id/reopen-attempt (and PATCH /api/exams/:id/attempts/:userId/reopen)
- * Reopens a suspended, dropped, or completed attempt for a student.
- */
+
 export const reopenAttempt = asyncHandler(async (req, res) => {
   const db = getDb();
   const mode = String(req.body?.mode || 'RESUME').trim().toUpperCase();
@@ -1467,9 +1431,7 @@ export const reopenAttempt = asyncHandler(async (req, res) => {
   }
 });
 
-/**
- * GET /api/admin/logs (and /api/exams/logs)
- */
+
 export const getAdminLogs = asyncHandler(async (req, res) => {
   const db = getDb();
   const { action_type, subject_code, search, limit = '100' } = req.query;

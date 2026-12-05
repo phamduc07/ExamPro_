@@ -35,9 +35,6 @@ import { AppError, asyncHandler } from '../middlewares/errorMiddleware.js';
 
 const router = express.Router();
 
-/**
- * Safely resolves an Express handler exported by another teammate's module.
- */
 const resolveController = (mod, candidateNames, label) => {
   const source = mod?.default && typeof mod.default === 'object' ? { ...mod.default, ...mod } : mod;
   for (const name of candidateNames) {
@@ -52,9 +49,6 @@ const resolveController = (mod, candidateNames, label) => {
     next(new AppError(`Chức năng "${label}" chưa được tích hợp trên hệ thống.`, 501, 'HANDLER_NOT_IMPLEMENTED'));
 };
 
-/**
- * Fail-closed resolver for security middlewares (auth & CSRF).
- */
 const resolveSecurityMiddleware = (mod, candidateNames, label) => {
   const source = mod?.default && typeof mod.default === 'object' ? { ...mod.default, ...mod } : mod;
   for (const name of candidateNames) {
@@ -101,7 +95,7 @@ const requireTeacherOrAdmin = (() => {
     }
   }
 
-  // Fallback role check grounded on req.user populated by authenticate middleware
+  
   return (req, res, next) => {
     const role = String(req.user?.role || '').toUpperCase();
     if (role === 'TEACHER' || role === 'ADMIN' || req.user?.is_super_admin) {
@@ -131,9 +125,6 @@ const requireSuperAdmin = (() => {
   };
 })();
 
-/* ==========================================================================
- * 1. SYSTEM HEALTH CHECK
- * ========================================================================== */
 router.get(
   '/health',
   asyncHandler(async (req, res) => {
@@ -154,9 +145,6 @@ router.get(
   })
 );
 
-/* ==========================================================================
- * 2. AUTHENTICATION ROUTES (TV2)
- * ========================================================================== */
 const authSendOtp = resolveController(authController, ['sendOtp', 'sendRegisterOtp', 'requestRegisterOtp'], 'sendOtp');
 const authVerifyOtp = resolveController(authController, ['verifyOtp', 'verifyRegisterOtp'], 'verifyOtp');
 const authRegister = resolveController(authController, ['register', 'registerStudent'], 'register');
@@ -189,9 +177,6 @@ router.get('/auth/me', authenticate, authGetMe);
 router.post('/auth/logout', authenticate, csrfProtect, authLogout);
 router.post('/auth/change-password', authenticate, csrfProtect, authChangePassword);
 
-/* ==========================================================================
- * 3. USER & ADMIN ACCOUNT MANAGEMENT ROUTES (TV2) + ADMIN LOGS (TV3)
- * ========================================================================== */
 const userGetAll = resolveController(userController, ['getUsers', 'listUsers', 'getAllUsers'], 'getUsers');
 const userGetProfile = resolveController(userController, ['getProfile', 'getMe'], 'getProfile');
 const userUpdateProfile = resolveController(userController, ['updateProfile'], 'updateProfile');
@@ -217,17 +202,11 @@ router.patch('/users/:id/lock', authenticate, requireTeacherOrAdmin, csrfProtect
 
 router.get('/admin/logs', authenticate, requireTeacherOrAdmin, getAdminLogs);
 
-/* ==========================================================================
- * 4. SUBJECT MANAGEMENT ROUTES (TV3)
- * ========================================================================== */
 router.get('/subjects', authenticate, getSubjects);
 router.post('/subjects', authenticate, requireTeacherOrAdmin, csrfProtect, createSubject);
 router.put('/subjects/:id', authenticate, requireTeacherOrAdmin, csrfProtect, updateSubject);
 router.delete('/subjects/:id', authenticate, requireTeacherOrAdmin, csrfProtect, deleteSubject);
 
-/* ==========================================================================
- * 5. QUESTION BANK ROUTES (TV3)
- * ========================================================================== */
 router.get('/questions', authenticate, requireTeacherOrAdmin, getQuestions);
 router.get('/questions/:id', authenticate, requireTeacherOrAdmin, getQuestionById);
 router.post('/questions', authenticate, requireTeacherOrAdmin, csrfProtect, createQuestion);
@@ -237,9 +216,6 @@ router.post('/questions/bulk-delete', authenticate, requireTeacherOrAdmin, csrfP
 router.put('/questions/:id', authenticate, requireTeacherOrAdmin, csrfProtect, updateQuestion);
 router.delete('/questions/:id', authenticate, requireTeacherOrAdmin, csrfProtect, deleteQuestion);
 
-/* ==========================================================================
- * 6. EXAM MANAGEMENT, PREVIEW, SUSPEND & REOPEN ATTEMPT ROUTES (TV3 + TV1)
- * ========================================================================== */
 const subStartExam = resolveController(submissionController, ['startExam', 'beginExam', 'enterExam'], 'startExam');
 const subSaveDraft = resolveController(submissionController, ['saveDraft', 'saveDraftAnswers', 'autosaveDraft'], 'saveDraft');
 const subSubmitExam = resolveController(submissionController, ['submitExam', 'createSubmission'], 'submitExam');
@@ -306,9 +282,6 @@ router.patch('/submissions/:id/reopen', authenticate, requireTeacherOrAdmin, csr
 router.post('/submissions/:id/reopen', authenticate, requireTeacherOrAdmin, csrfProtect, reopenAttempt);
 router.patch('/violations/:id/review', authenticate, requireTeacherOrAdmin, csrfProtect, subReviewViolation);
 
-/* ==========================================================================
- * 7. AI LEARNING CHATBOT ROUTE (TV4)
- * ========================================================================== */
 const chatAsk = resolveController(chatController, ['askChatbot', 'chat', 'sendMessage', 'handleChat'], 'chatController');
 router.post('/chat', authenticate, csrfProtect, chatAsk);
 router.post('/chat/ask', authenticate, csrfProtect, chatAsk);

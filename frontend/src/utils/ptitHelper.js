@@ -1,6 +1,3 @@
-/**
- * Shared formatting, validation & domain utilities for PTIT ExamPro
- */
 
 export const MAJOR_GROUPS = {
   ALL: 'Tất cả khối ngành',

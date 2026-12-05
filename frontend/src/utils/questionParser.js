@@ -1,8 +1,4 @@
-/**
- * Automatic raw text -> structured multiple-choice question parser for PTIT ExamPro
- * Supports Vietnamese & English question templates, multi-line content, inline options,
- * starred/bracketed answers (*A.), per-question answer lines, and trailing answer keys.
- */
+
 
 export const SAMPLE_QUESTION_TEMPLATE = `Câu 1: Trong React Router v6, component nào được dùng để hiển thị route con bên trong Layout? [Dễ]
 A. <Switch />
@@ -63,10 +59,7 @@ const ANSWER_KEY_HEADER_RE = /^(?:bảng\s*)?(?:đáp\s*án|dap\s*an|answer\s*ke
 const DIFFICULTY_LINE_RE = /^(?:mức\s*độ|muc\s*do|độ\s*khó|do\s*kho|difficulty|level)\s*[:.\-]\s*(.+)$/i;
 const EXPLANATION_LINE_RE = /^(?:giải\s*thích|giai\s*thich|hướng\s*dẫn|huong\s*dan|explanation|note)\s*[:.\-]\s*(.*)$/i;
 
-/**
- * Splits a single line containing multiple options like:
- * "A. Option 1   B. Option 2   C. Option 3   D. Option 4"
- */
+
 const expandInlineOptions = (line) => {
   const trimmed = line.trim();
   if (!OPTION_LINE_RE.test(trimmed)) {
@@ -136,10 +129,7 @@ export const validateQuestionItem = (q) => {
   };
 };
 
-/**
- * Parses raw text into an array of structured question objects.
- * Returns `{ questions, validQuestions, invalidQuestions, summary }`.
- */
+
 export const parseQuestionsFromText = (rawText) => {
   const normalizedText = String(rawText || '')
     .replace(/\r\n/g, '\n')

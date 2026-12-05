@@ -32,7 +32,7 @@ export default function QuestionBankPanel({ subjects: propSubjects = null }) {
         const res = await axiosClient.get('/subjects');
         setSubjects(res.data?.subjects || res.data?.data || []);
       } catch {
-        // Non-fatal; filter dropdown stays empty
+       
       }
     };
     fetchSubjects();

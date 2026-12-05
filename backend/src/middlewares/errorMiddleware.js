@@ -1,6 +1,4 @@
-/**
- * Centralized Error Handling & Async Wrapper Middleware for PTIT ExamPro
- */
+
 
 export class AppError extends Error {
   constructor(message, statusCode = 500, code = null, details = null) {
@@ -15,16 +13,12 @@ export class AppError extends Error {
   }
 }
 
-/**
- * Wrap async Express route handlers so rejected promises automatically pass to next(err).
- */
+
 export const asyncHandler = (fn) => (req, res, next) => {
   Promise.resolve(fn(req, res, next)).catch(next);
 };
 
-/**
- * 404 Not Found middleware for unmatched API routes.
- */
+
 export const notFound = (req, res, next) => {
   next(
     new AppError(
@@ -47,7 +41,7 @@ const mapKnownError = (err) => {
     };
   }
 
-  // Malformed JSON body
+  
   if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400 && 'body' in err)) {
     return {
       statusCode: 400,
@@ -57,7 +51,7 @@ const mapKnownError = (err) => {
     };
   }
 
-  // CSRF Token errors
+  
   if (err?.code === 'EBADCSRFTOKEN') {
     return {
       statusCode: 403,
@@ -67,7 +61,7 @@ const mapKnownError = (err) => {
     };
   }
 
-  // JWT errors
+  
   if (err?.name === 'JsonWebTokenError') {
     return {
       statusCode: 401,
@@ -86,7 +80,7 @@ const mapKnownError = (err) => {
     };
   }
 
-  // MySQL / TiDB error codes
+  
   switch (err?.code) {
     case 'ER_DUP_ENTRY':
       return {
@@ -152,9 +146,7 @@ const mapKnownError = (err) => {
   };
 };
 
-/**
- * Global Express error-handling middleware (must declare 4 parameters: err, req, res, next).
- */
+
 export const errorHandler = (err, req, res, next) => {
   if (res.headersSent) {
     return next(err);

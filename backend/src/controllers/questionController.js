@@ -78,10 +78,7 @@ const ensureSubjectExists = async (conn, subjectId) => {
   return rows[0];
 };
 
-/**
- * GET /api/questions
- * Supports filtering by subject_id, exam_id, exclude_exam_id, difficulty, search, pagination.
- */
+
 export const getQuestions = asyncHandler(async (req, res) => {
   const db = getDb();
   const {
@@ -227,9 +224,7 @@ export const getQuestions = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * GET /api/questions/:id
- */
+
 export const getQuestionById = asyncHandler(async (req, res) => {
   const db = getDb();
   const questionId = Number(req.params.id);
@@ -278,9 +273,7 @@ export const getQuestionById = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * POST /api/questions
- */
+
 export const createQuestion = asyncHandler(async (req, res) => {
   const db = getDb();
   const { errors, data } = normalizeQuestionPayload(req.body);
@@ -326,10 +319,7 @@ export const createQuestion = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * POST /api/questions/import (and /api/questions/bulk)
- * Bulk inserts parsed questions into the question bank (and optionally links to an exam).
- */
+
 export const bulkImportQuestions = asyncHandler(async (req, res) => {
   const db = getDb();
   const {
@@ -475,10 +465,7 @@ export const bulkImportQuestions = asyncHandler(async (req, res) => {
 
 export const importQuestions = bulkImportQuestions;
 
-/**
- * PUT /api/questions/:id
- * Blocks updates if the question is currently attached to any exam.
- */
+
 export const updateQuestion = asyncHandler(async (req, res) => {
   const db = getDb();
   const questionId = Number(req.params.id);
@@ -548,10 +535,7 @@ export const updateQuestion = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * DELETE /api/questions/:id
- * Blocks deletion if the question is attached to any exam.
- */
+
 export const deleteQuestion = asyncHandler(async (req, res) => {
   const db = getDb();
   const questionId = Number(req.params.id);
@@ -585,9 +569,7 @@ export const deleteQuestion = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * POST /api/questions/bulk-delete
- */
+
 export const bulkDeleteQuestions = asyncHandler(async (req, res) => {
   const db = getDb();
   const rawIds = req.body?.ids ?? req.body?.question_ids ?? [];
